@@ -1,0 +1,20 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+lab/docker-compose.override.yml
+# Python and notebook runtime files
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+# Personal coursework, backups, logs, and generated data
+lab/notebooks/my_*.ipynb
+lab/backups/
+*.log
+lab/data/
+lab/checkpoints/
+# OS/editor files
+.DS_Store
+Thumbs.db
