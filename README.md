@@ -2,7 +2,7 @@
 
 Real-time e-commerce fraud detection with Kafka, Spark Structured Streaming, and Delta Lake.
 
-This first version provides the local Docker environment and clean course notebooks. The team will build its fraud rules, automated processing jobs, and consumers on this foundation.
+The Docker environment includes the CartZeus shopping simulator and reference notebooks. The standalone Spark detector and alert consumers are planned.
 
 ## Start the environment
 
@@ -34,15 +34,18 @@ The course environment uses the same localhost ports. Run one environment at a t
 
 These credentials are for local development. Published ports are bound to `127.0.0.1`.
 
-## Produce events and work on the pipeline
+## Produce shopping events
 
-From `lab/`:
+From `lab/`, run the [CartZeus simulator](lab/simulator/README.md) once to send 24 messages and exit.
 
 ```sh
-docker compose --profile sim up -d --build simulator
+docker compose --profile sim build simulator
+docker compose --profile sim run --rm simulator python -u simulator.py --demo
 ```
 
-The simulator sends e-commerce events to the `clicks` topic, including duplicates, late events, malformed messages, high-value purchases, and bursts of purchases. `alerts` is also created at startup.
+The simulator writes to Kafka `clicks` with `user_id` as the key. Its demo covers duplicate purchases, out-of-order events, a burst split across two windows, an expensive item and a malformed message. After cleaning, 21 distinct purchases should remain. The planned Spark detector will publish to `alerts` when one user makes at least five distinct purchases in a fixed 10-second UTC window.
+
+For continuous traffic, run `docker compose --profile sim up -d --build simulator`. See the [simulator guide](lab/simulator/README.md) for a preview without Kafka, exact replay, the event schema and configuration.
 
 Open a notebook in Jupyter and run its setup cell before the exercise cells. Notebooks are reference exercises; starting the containers alone does not run a fraud-detection pipeline. The Grafana dashboard gets data when a job populates PostgreSQL's `revenue_per_minute` table.
 
@@ -74,7 +77,7 @@ Machine-specific image or port overrides may go in `lab/docker-compose.override.
 lab/
   docker-compose.yml    Local services, memory limits and named volumes
   spark/                Spark + Delta + Kafka connectors and Python clients
-  simulator/            E-commerce event producer
+  simulator/            Shopping event producer, replay scenarios and offline tests
   postgres/             Initial KPI table
   grafana/              PostgreSQL datasource and example dashboard
   notebooks/            Clean Lab 1-5 exercises and helper functions

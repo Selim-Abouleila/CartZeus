@@ -125,7 +125,7 @@ services:
       postgres:
         condition: service_healthy
 
-  # Started on demand: docker compose up -d simulator
+  # Optional CartZeus click producer. See simulator/README.md for the finite demo.
   simulator:
     mem_limit: 128m
     memswap_limit: 128m
@@ -133,7 +133,10 @@ services:
     profiles: ["sim"]
     environment:
       KAFKA_BOOTSTRAP: kafka:9092
-      EVENTS_PER_SEC: "20"
+      EVENTS_PER_SEC: "${EVENTS_PER_SEC:-20}"
+      FRAUD_EVERY_SEC: "${FRAUD_EVERY_SEC:-45}"
+      DUPLICATE_RATE: "${DUPLICATE_RATE:-0.03}"
+      BAD_EVERY: "${BAD_EVERY:-100}"
       LATE_RATE: "${LATE_RATE:-0.03}"
       LATE_MIN_SEC: "${LATE_MIN_SEC:-60}"
       LATE_MAX_SEC: "${LATE_MAX_SEC:-240}"
