@@ -45,13 +45,14 @@ def make_event(user_id, event_type, now, event_time=None):
     return event
 
 
-def normal_events(now, args):
+def normal_event(now, args):
     user_id = f"u{random.randint(1, N_USERS)}"
     event_type = random.choices(["view", "add_to_cart", "purchase"], weights=[70, 20, 10])[0]
-    event_time = None
+    event_time = now
     if random.random() < args.late_rate:
-        event_time = now - timedelta(seconds=random.randint(args.late_min, args.late_max))
-    return [make_event(user_id, event_type, now, event_time)]
+        delay = random.randint(args.late_min, args.late_max)
+        event_time -= timedelta(seconds=delay)
+    return make_event(user_id, event_type, now, event_time)
 
 
 def fraud_burst(now):
@@ -64,11 +65,20 @@ def fraud_burst(now):
 
 
 def demo_messages(anchor):
-    """Fixed test cases relative to an aligned UTC boundary, with stable replay IDs."""
+    """Send each scenario in order. Offsets are seconds relative to the UTC boundary."""
     run_id = int(anchor.timestamp())
+    scenarios = {
+        "burst": [-10, -9, -9, -8, -7, -6],  # Five purchases, one repeated.
+        "duplicate": [-10, -9, -9, -8, -7],  # Only four distinct purchases.
+        "split": [-13, -12, -11, -10, -9],   # Three in one window, two in the next.
+        "late": [-250, -249, -248, -247, -6, -246],  # Last purchase is 4 minutes late.
+        "price": [-5],
+    }
 
     def purchase(case, seconds):
-        sku, amount = CATALOG["electronics"][3 if case == "price" else 0]
+        sku, amount = CATALOG["electronics"][0]
+        if case == "price":
+            sku, amount = CATALOG["electronics"][3]
         at = anchor + timedelta(seconds=seconds)
         user = f"demo-{case}-{run_id}"
         event = {
@@ -84,38 +94,25 @@ def demo_messages(anchor):
         }
         return user, json.dumps(event)
 
-    # Repeating the same second here deliberately replays the exact same message.
-    for offset in (-10, -9, -9, -8, -7, -6):
-        yield purchase("burst", offset)
-    for offset in (-10, -9, -9, -8, -7):
-        yield purchase("duplicate", offset)
-    for offset in (-13, -12, -11, -10, -9):
-        yield purchase("split", offset)
-
-    # A newer purchase on the same Kafka key precedes the fifth old purchase.
-    # This models out-of-order arrival without sleeping for four minutes.
-    for offset in (-250, -249, -248, -247, -6, -246):
-        yield purchase("late", offset)
-    yield purchase("price", -5)
+    for case, offsets in scenarios.items():
+        for seconds in offsets:
+            yield purchase(case, seconds)
     yield f"demo-bad-{run_id}", BAD_PAYLOAD
 
 
 def stream_events(args):
     start = time.perf_counter()
+    stop = start + args.seconds if args.seconds else math.inf
     next_burst = start + args.burst_every
-    while True:
+    while time.perf_counter() < stop:
         tick = time.perf_counter()
-        if args.seconds and tick - start >= args.seconds:
-            return
         now = datetime.now(timezone.utc)
-        yield from normal_events(now, args)
+        yield normal_event(now, args)
         if args.burst_every and tick >= next_burst:
             yield from fraud_burst(now)
             next_burst = tick + args.burst_every
-        delay = 1 / args.rate - (time.perf_counter() - tick)
-        if args.seconds:
-            delay = min(delay, start + args.seconds - time.perf_counter())
-        time.sleep(max(0, delay))
+        next_tick = min(tick + 1 / args.rate, stop)
+        time.sleep(max(0, next_tick - time.perf_counter()))
 
 
 def stream_messages(args):

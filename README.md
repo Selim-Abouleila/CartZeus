@@ -36,16 +36,7 @@ These credentials are for local development. Published ports are bound to `127.0
 
 ## Produce shopping events
 
-From `lab/`, run the [CartZeus simulator](lab/simulator/README.md) once to send 24 messages and exit.
-
-```sh
-docker compose --profile sim build simulator
-docker compose --profile sim run --rm simulator python -u simulator.py --demo
-```
-
-The simulator writes to Kafka `clicks` with `user_id` as the key. Its demo covers duplicate purchases, out-of-order events, a burst split across two windows, an expensive item and a malformed message. After cleaning, 21 distinct purchases should remain. The planned Spark detector will publish to `alerts` when one user makes at least five distinct purchases in a fixed 10-second UTC window.
-
-For continuous traffic, run `docker compose --profile sim up -d --build simulator`. See the [simulator guide](lab/simulator/README.md) for a preview without Kafka, exact replay, the event schema and configuration.
+From `lab/`, run `docker compose --profile sim up -d --build simulator` to stream events to `clicks`. See the [simulator guide](lab/simulator/README.md) for the 24-message demo, replay and shutdown.
 
 Open a notebook in Jupyter and run its setup cell before the exercise cells. Notebooks are reference exercises; starting the containers alone does not run a fraud-detection pipeline. The Grafana dashboard gets data when a job populates PostgreSQL's `revenue_per_minute` table.
 
