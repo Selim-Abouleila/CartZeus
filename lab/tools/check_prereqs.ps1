@@ -34,7 +34,7 @@ if ($docker) {
     }
 }
 
-foreach ($port in 5433, 8888, 4040, 29092, 3000, 6379, 8000) {
+foreach ($port in 5433, 8888, 4040, 29092, 13000, 6379, 8000) {
     $busy = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
     Check "Port $port" (-not $busy) $(if ($busy) { "in use (PID $($busy[0].OwningProcess))" } else { "free" }) "Close the program using it, or stop the lab if it is already running"
 }

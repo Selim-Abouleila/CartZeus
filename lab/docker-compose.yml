@@ -111,7 +111,7 @@ services:
     memswap_limit: 640m
     image: grafana/grafana:11.2.0
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:13000:3000"
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
