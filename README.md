@@ -12,7 +12,9 @@ Open Docker Desktop with 6 GB available. Run this from the repository root.
 docker compose up --exit-code-from demo
 ```
 
-![First run, 24 messages in Bronze. Two retries and one broken message are filtered out, leaving 21 unique purchases in Silver.](docs/demo.svg)
+![Bronze keeps 24 raw messages. Silver filters out two retries and one invalid message, leaving 21 valid events.](docs/demo.svg)
+
+All 21 events here are purchases. Silver also accepts views and cart additions from the [live simulator](lab/simulator/README.md).
 
 The demo restarts the streams and replays all 24 messages. Bronze grows to **48** rows. Silver stays at **21**.
 
