@@ -2,6 +2,8 @@ from pyspark.sql import functions as F
 
 from bronze import BRONZE, get_spark, start_bronze
 
+SILVER = "/data/cartzeus/silver/clicks"
+
 SCHEMA = """
     event_id STRING, event_time TIMESTAMP, user_id STRING,
     session_id STRING, event_type STRING, product_id STRING,
@@ -37,7 +39,7 @@ def start_silver(spark):
         .outputMode("append")
         .option("checkpointLocation", "/data/cartzeus/chk/silver_clicks")
         .trigger(processingTime="5 seconds")
-        .start("/data/cartzeus/silver/clicks")
+        .start(SILVER)
     )
 
 
