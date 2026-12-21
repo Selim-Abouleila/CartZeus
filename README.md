@@ -1,3 +1,5 @@
+<img src="docs/cartzeus-icon.png" alt="CartZeus icon" width="104">
+
 # CartZeus
 
 Spark turns Kafka messages into two Delta tables for fraud review. **Bronze** stores every message. **Silver** keeps valid, distinct events.
