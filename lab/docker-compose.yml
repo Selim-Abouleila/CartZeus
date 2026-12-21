@@ -83,6 +83,7 @@ services:
       JUPYTER_ENABLE_LAB: "yes"
     volumes:
       - ./notebooks:/home/jovyan/work
+      - ../process:/home/jovyan/process:ro
       - lakehouse:/data
     depends_on:
       kafka-init:

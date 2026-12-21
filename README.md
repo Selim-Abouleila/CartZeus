@@ -42,6 +42,16 @@ Open a notebook in Jupyter and run its setup cell before the exercise cells. Not
 
 As the project develops, place standalone Spark jobs in `process/`, consumer services in `serve/`, and architecture documents in `docs/`.
 
+## Run Bronze
+
+From `lab/` with the stack running, start [Bronze](process/bronze.py) in a terminal. Press Ctrl+C to stop it.
+
+```sh
+docker compose exec spark python /home/jovyan/process/bronze.py
+```
+
+Bronze appends every Kafka message to `/data/cartzeus/bronze/clicks` in Delta format, including duplicates and malformed JSON. Spark resumes from `/data/cartzeus/chk/bronze_clicks` on restart.
+
 ## Stop and retain your work
 
 From `lab/`:
