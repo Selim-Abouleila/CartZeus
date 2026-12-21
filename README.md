@@ -1,100 +1,41 @@
 # CartZeus
 
-CartZeus processes shopping events for real-time fraud detection. M1 streams Kafka `clicks` into two Delta tables with Spark Structured Streaming. [One-page architecture diagram](docs/cartzeus-architecture.pdf)
+Spark turns Kafka messages into two Delta tables for fraud review. **Bronze** stores every message. **Silver** keeps valid, distinct events.
 
-## M1 demo
+[Architecture (PDF)](docs/cartzeus-architecture.pdf) · [Bronze](docs/bronze.md) · [Silver](docs/silver.md) · [Live lab](lab/README.md)
 
-Use Docker Desktop with 6 GB available to Docker. Stop the course lab first if it uses the same ports. From the repository root, start the services and send one batch of demo events.
+## Run the pipeline
+
+Open Docker Desktop with 6 GB available. From the project root, start the live [simulator](lab/simulator/README.md) and both Spark streams.
 
 ```sh
 cd lab
-docker compose up -d --build
-docker compose --profile sim build simulator
-docker compose --profile sim run --rm simulator python simulator.py --demo
+docker compose --profile sim up -d --build
 docker compose exec spark python /home/jovyan/process/silver.py
 ```
 
-The last command starts both streams in one Spark session. [Bronze](process/bronze.py) appends the raw Kafka messages. [Silver](process/silver.py) validates events and deduplicates by `event_id`. Only purchases require a positive amount. The six-minute watermark covers the simulator's delays of up to four minutes.
+The simulator sends views, cart additions and purchases. Track both streams in the [Spark UI](http://localhost:4040/StreamingQuery/).
 
-Wait for both queries to process data in the [Spark UI](http://localhost:4040) under **Structured Streaming**. Press Ctrl+C to stop the job, then check the saved tables from `lab/`.
+To stop, press **Ctrl+C** and run `docker compose --profile sim stop` in `lab/`.
 
-```sh
-docker compose exec -w /home/jovyan/process spark python -c "
-from bronze import get_spark
-spark = get_spark()
-for layer in ['bronze', 'silver']:
-    rows = spark.read.format('delta').load(f'/data/cartzeus/{layer}/clicks')
-    print(layer, rows.count())
-spark.stop()
-"
-```
+## Verify the pipeline
 
-With empty storage and one demo, expect **24 Bronze rows and 21 Silver rows**. Two duplicate copies and one malformed message stay in Bronze. Both queries resume from separate checkpoints under `/data/cartzeus/chk/` on restart.
-
-## Live traffic
-
-From `lab/` with the services running, start the [simulator](lab/simulator/README.md) and run the same pipeline. Run only one copy of the pipeline at a time.
+Run the M1 demo from the project root (`cd ..` if you’re in `lab/`). It uses temporary data and stops automatically.
 
 ```sh
-docker compose --profile sim up -d --build simulator
-docker compose exec spark python /home/jovyan/process/silver.py
+docker compose up --exit-code-from demo
 ```
 
-For Bronze alone, run `docker compose exec spark python /home/jovyan/process/bronze.py`.
+![Bronze keeps 24 raw messages. Silver filters out two retries and one invalid message, leaving 21 valid events.](docs/demo.svg)
 
-## Local services
+All 21 events in this demo are purchases. After a restart and replay, Bronze grows to **48** rows and Silver stays at **21**.
 
-Use `docker compose ps -a` to check the services. The one-time `kafka-init` task exits with code 0 after creating the topics. The reference notebooks and Grafana sales dashboard are course examples.
+Look for **All M1 checks passed.** · [What the demo checks](docs/demo.md) · [M1 tag](https://github.com/Selim-Abouleila/CartZeus/tree/m1-cartzeus)
 
-| Service | Address | Notes |
-| --- | --- | --- |
-| JupyterLab | http://localhost:8888/lab?token=efrei | Token: `efrei`; notebooks are under `work/` |
-| Spark UI | http://localhost:4040 | Appears after a notebook or job creates a Spark session |
-| Grafana | http://localhost:13000/d/shop-revenue/shop-revenue-lab-5 | No login; the supplied dashboard reads the example sales KPI table |
-| PostgreSQL | `localhost:5433` | Database `shop`, user/password `lab` |
-| Redis | `localhost:6379` | Cache, limited to 128 MB; persistence is disabled |
-| Kafka | `localhost:29092` | Containers use `kafka:9092` |
-| Example API | `localhost:8000` | Responds only after the Lab 5 API is started |
+## Why retries matter
 
-These credentials are for local development. Published ports are bound to `127.0.0.1`.
+Our planned alert flags five or more purchases by one user in a fixed ten-second window. Four purchases and one retry should count as four.
 
-## Stop and retain your work
+---
 
-From `lab/`:
-
-```sh
-docker compose --profile sim stop
-```
-
-Notebook files live in this repository. Delta data and PostgreSQL use separate `cartzeus_lakehouse` and `cartzeus_pgdata` Docker volumes; they are not copied from the course environment or committed to Git. Redis is a temporary cache.
-
-To release the Docker VM's memory on Windows after stopping your work, quit Docker Desktop and run `wsl --shutdown` when no other WSL work is needed.
-
-## Configuration and resources
-
-The shared Compose project is named `cartzeus`, giving it its own containers, network and volumes. Spark and simulator builds use project-specific image names and can reuse existing Docker build layers.
-
-Memory ceilings: Kafka 768 MB, PostgreSQL 256 MB, Spark/Jupyter 3 GB, Redis 256 MB, Grafana 512 MB, optional simulator 128 MB. These are limits, not preallocated RAM.
-
-Machine-specific image or port overrides may go in `lab/docker-compose.override.yml`, which Git ignores. The committed defaults use PostgreSQL 16 Alpine, Redis 7 Alpine and Grafana 11.2.0. Optional Grafana plugin downloads are disabled.
-
-## Layout
-
-```text
-docs/                  One-page architecture PDF and editable diagram
-process/               Bronze and Silver Spark scripts
-lab/
-  docker-compose.yml    Local services, memory limits and named volumes
-  spark/                Spark + Delta + Kafka connectors and Python clients
-  simulator/            Shopping event producer, replay scenarios and offline tests
-  postgres/             Initial KPI table
-  grafana/              PostgreSQL datasource and example dashboard
-  notebooks/            Clean Lab 1-5 exercises and helper functions
-  tools/                Prerequisite checks
-```
-
-## Course source
-
-The lab setup and reference notebooks are adapted from [mngenius/efrei-bigdata-course](https://github.com/mngenius/efrei-bigdata-course), commit `2d3e528140096da99a4451c0f7797ad0a0199516`, following the course instruction to copy `lab/` into a separate team repository. The original course material remains attributed to its authors.
-
-Personal completed notebooks, notebook outputs, local overrides, backups, caches and generated datasets are excluded from this initial setup commit.
+Lab and notebooks adapted from the [EFREI Big Data course](https://github.com/mngenius/efrei-bigdata-course/tree/2d3e528140096da99a4451c0f7797ad0a0199516).

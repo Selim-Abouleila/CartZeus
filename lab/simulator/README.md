@@ -16,7 +16,9 @@ docker compose --profile sim run --rm simulator python simulator.py --demo
 
 **Replay.** Replace `--demo` with the printed `--demo-at <UTC timestamp>` to reuse the same event IDs. Use a recent timestamp when testing with a watermark.
 
-**Live traffic.** Start and stop the generator with these commands.
+**Live traffic.** For regular events, the simulator picks `view` (70%), `add_to_cart` (20%) or `purchase` (10%). It adds purchase bursts and retries separately. All three event types go to the `clicks` topic.
+
+Start and stop the generator with these commands.
 
 ```sh
 docker compose --profile sim up -d --build simulator

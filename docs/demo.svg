@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 184" role="img" aria-labelledby="title description">
+  <title id="title">From 24 raw messages to 21 valid events</title>
+  <desc id="description">Bronze keeps all 24 raw messages. Silver filters out two retries and one invalid message, leaving 21 valid events.</desc>
+  <rect width="840" height="184" rx="18" fill="#101722"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" text-anchor="middle" fill="#fafbff">
+    <g font-size="21" font-weight="600" letter-spacing="3">
+      <text x="146" y="41" fill="#ffc795">BRONZE</text>
+      <text x="694" y="41" fill="#9aeadd">SILVER</text>
+    </g>
+    <g font-size="70" font-weight="600" letter-spacing="-3">
+      <text x="145" y="113">24</text>
+      <text x="692" y="113">21</text>
+    </g>
+    <g font-size="25" fill="#e1e6ed">
+      <text x="146" y="151">raw messages</text>
+      <text x="694" y="151">valid events</text>
+      <text x="420" y="66">− 2 retries</text>
+      <text x="420" y="133">− 1 invalid message</text>
+    </g>
+  </g>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M259 92H408" stroke="#ffc795"/>
+    <path d="M432 92H581m-9-9 9 9-9 9" stroke="#9aeadd"/>
+    <path d="m424 80-11 13h13l-10 12" stroke="#fafbff"/>
+  </g>
+</svg>
