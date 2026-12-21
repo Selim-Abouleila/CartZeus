@@ -33,4 +33,4 @@ As the watermark advances, Spark can forget old IDs. This limits how much it nee
 | Delta table | `/data/cartzeus/silver/clicks` |
 | Checkpoint | `/data/cartzeus/chk/silver_clicks` |
 
-[Silver code](../process/silver.py) · [Bronze guide](bronze.md) · [Run the demo](../README.md#m1-demo)
+[Silver code](../process/silver.py) · [Bronze guide](bronze.md) · [Run the demo](../README.md#verify-the-pipeline)

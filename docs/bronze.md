@@ -28,4 +28,4 @@ Spark saves its progress in a checkpoint. On restart it uses that checkpoint to 
 | Delta table | `/data/cartzeus/bronze/clicks` |
 | Checkpoint | `/data/cartzeus/chk/bronze_clicks` |
 
-[Bronze code](../process/bronze.py) · [Silver guide](silver.md) · [Run the demo](../README.md#m1-demo)
+[Bronze code](../process/bronze.py) · [Silver guide](silver.md) · [Run the demo](../README.md#verify-the-pipeline)

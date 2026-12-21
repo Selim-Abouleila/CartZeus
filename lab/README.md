@@ -1,6 +1,6 @@
 # Live lab
 
-Use the [M1 demo](../README.md#m1-demo) for a quick check. Use this lab to watch new events arrive in Spark and keep the Delta tables between sessions.
+Use the [M1 demo](../README.md#verify-the-pipeline) for a quick check. Use this lab to watch new events arrive in Spark and keep the Delta tables between sessions.
 
 ## Start the pipeline
 

@@ -1,12 +1,26 @@
 # CartZeus
 
-CartZeus prepares shopping events for fraud review. Spark saves every Kafka message in **Bronze** and keeps valid, distinct events in **Silver**. Both tables use Delta Lake.
+Spark turns Kafka messages into two Delta tables for fraud review. **Bronze** stores every message. **Silver** keeps valid, distinct events.
 
 [Architecture (PDF)](docs/cartzeus-architecture.pdf) · [Bronze](docs/bronze.md) · [Silver](docs/silver.md) · [Live lab](lab/README.md)
 
-## M1 demo
+## Run the pipeline
 
-Open Docker Desktop with 6 GB available. Run this from the repository root.
+Open Docker Desktop with 6 GB available. From the project root, start the live [simulator](lab/simulator/README.md) and both Spark streams.
+
+```sh
+cd lab
+docker compose --profile sim up -d --build
+docker compose exec spark python /home/jovyan/process/silver.py
+```
+
+The simulator sends views, cart additions and purchases. Track both streams in the [Spark UI](http://localhost:4040/StreamingQuery/).
+
+To stop, press **Ctrl+C** and run `docker compose --profile sim stop` in `lab/`.
+
+## Verify the pipeline
+
+Run the M1 demo from the project root (`cd ..` if you’re in `lab/`). It uses temporary data and stops automatically.
 
 ```sh
 docker compose up --exit-code-from demo
@@ -14,13 +28,9 @@ docker compose up --exit-code-from demo
 
 ![Bronze keeps 24 raw messages. Silver filters out two retries and one invalid message, leaving 21 valid events.](docs/demo.svg)
 
-All 21 events here are purchases. Silver also accepts views and cart additions from the [live simulator](lab/simulator/README.md).
+All 21 events in this demo are purchases. After a restart and replay, Bronze grows to **48** rows and Silver stays at **21**.
 
-The demo restarts the streams and replays all 24 messages. Bronze grows to **48** rows. Silver stays at **21**.
-
-Look for **All M1 checks passed.** Both containers stop automatically. You can run it again without touching the live lab.
-
-[What the demo checks](docs/demo.md) · [View the M1 tag](https://github.com/Selim-Abouleila/CartZeus/tree/m1-cartzeus)
+Look for **All M1 checks passed.** · [What the demo checks](docs/demo.md) · [M1 tag](https://github.com/Selim-Abouleila/CartZeus/tree/m1-cartzeus)
 
 ## Why retries matter
 
